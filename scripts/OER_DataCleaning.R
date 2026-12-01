@@ -1,5 +1,6 @@
 library(tidyverse)
 library(readxl)
+library(openxlsx)
 library(writexl)
 
 oer <- read_excel("./data/raw/DISTILLER_OER Data Extraction.xlsx")
@@ -114,4 +115,23 @@ write_xlsx(oer_viz, "./data/processed/oer_sr_vizdata.xlsx")
 report_table <- oer |> 
   select(refid, author, metric, metric_outcome, metric_outcome_general, institution_type, student_treatment, student_control)
 
-write_xlsx(report_table, "./data/processed/oer_sr_results.xlsx")
+wb <- createWorkbook()
+addWorksheet(wb, "Sheet1")
+writeData(wb, "Sheet1", report_table)
+
+# Find runs of consecutive rows with the same refid + author
+runs   <- rle(paste(report_table$refid, report_table$author))
+# Add 1 to runs to skip header row:
+ends   <- cumsum(runs$lengths) + 1
+starts <- ends - runs$lengths + 1
+
+# Get the indexes for the columns to merge:
+merge_cols <- match(c("refid", "author"), names(report_table))
+
+for (i in which(runs$lengths > 1)) {
+  for (col in merge_cols) {
+    mergeCells(wb, "Sheet1", cols = col, rows = starts[i]:ends[i])
+  }
+}
+
+saveWorkbook(wb, "./data/processed/oer_sr_results_merged.xlsx", overwrite = TRUE)
