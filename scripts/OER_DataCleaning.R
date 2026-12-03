@@ -153,7 +153,7 @@ write_xlsx(oer_viz, "./data/processed/oer_sr_vizdata.xlsx")
 # numbers for easier manual correction):
 report_table <- oer |> 
   select(refid, author, institution_type, metric, metric_outcome, 
-         metric_outcome_general, student_treatment, student_control,
+         metric_outcome_general, student_treatment, student_control, student_total,
          student_treatment_text, student_control_text, student_total_text)
 
 wb <- createWorkbook()
