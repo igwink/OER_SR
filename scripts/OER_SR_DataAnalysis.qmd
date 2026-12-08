@@ -18,14 +18,17 @@ library(knitr)
 
 oer <- read_excel("../data/processed/oer_sr_vizdata.xlsx")
 
-# Cleaning to move over to cleaning script:
+# Drop row(s) with not metric outcome:
+
+oer <- oer |> 
+  filter(!is.na(metric_outcome))
 
 # Create some categories of study size based on the number of students:
 oer <- oer |> 
   mutate(student_total_grouping =
            case_when(
              student_total < 150 ~ "Small (< 150)",
-             student_total > 150 & student_total < 2500 ~ "Medium (> 150 and < 2500)",
+             student_total >= 150 & student_total <= 2500 ~ "Medium (150 to 2500)",
              student_total > 2500 ~ "Large (> 2500)",
              .default = NA
            ))
@@ -33,7 +36,7 @@ oer <- oer |>
 
 # Create a table filtered just to statistically tested results:
 oer_sig <- oer |> 
-  filter(metric_outcome %in% c("No improvement or decline (or slight improvement/decline that the author specifically said was not significant)",
+  filter(metric_outcome %in% c("No improvement or decline (with testing)",
                                "Decline (Statistically significant)",
                                "Improvement (Statistically significant)"))
 ```
@@ -147,6 +150,42 @@ oer |>
   scale_x_discrete(labels = label_wrap(10)) +
   geom_text(aes(label = num_studies), color = "white")
 ```
+
+```{r}
+# Generate variables for the results by study size:
+
+# Filter to only studies that reported number of students:
+oer_size <- oer |> 
+  filter(!is.na(student_total))
+
+total <- oer |> distinct(refid) |> nrow()
+size_total <- oer_size |> distinct(refid) |> nrow()
+
+# Get counts for number of studies and metrics based on size:
+small <- oer_size |> 
+  filter(student_total_grouping == "Small (< 150)")
+
+med <- oer_size |> 
+  filter(student_total_grouping == "Medium (150 to 2500)")
+
+large <- oer_size |> 
+  filter(student_total_grouping == "Large (> 2500)")
+
+
+small_studies <- small |> distinct(refid) |> nrow()
+med_studies <- med |> distinct(refid) |> nrow()
+large_studies <- large |> distinct(refid) |> nrow()
+
+small_metrics <- small |> nrow()
+med_metrics <- med |> nrow()
+large_metrics <- large |> nrow()
+```
+
+`r size_total` studies out of `r total` reported a total number of participants. `r small_studies` studies were grouped as small and reported a total of `r small_metrics` metrics. `r med_studies` studies were grouped as medium and reported a total of `r med_metrics` metrics. `r large_studies` studies were grouped as large and reported a total of `r large_metrics` metrics.
+
+### Outcomes
+
+### Outcomes
 
 ### Outcomes
 

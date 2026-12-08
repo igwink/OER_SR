@@ -7,7 +7,10 @@ library(readxl)
 
 oer <- read_excel("./data/processed/oer_sr_vizdata.xlsx")
 
-# Cleaning to move over to cleaning script:
+# Drop row(s) with not metric outcome:
+
+oer <- oer |> 
+  filter(!is.na(metric_outcome))
 
 # Create some categories of study size based on the number of students:
 oer <- oer |> 
@@ -22,7 +25,7 @@ oer <- oer |>
 
 # Create a table filtered just to statistically tested results:
 oer_sig <- oer |> 
-  filter(metric_outcome %in% c("No improvement or decline (or slight improvement/decline that the author specifically said was not significant)",
+  filter(metric_outcome %in% c("No improvement or decline (with testing)",
                                "Decline (Statistically significant)",
                                "Improvement (Statistically significant)"))
 
@@ -269,3 +272,15 @@ ggplot(oer_sig, aes(x = covid, fill = metric_outcome_general)) +
   geom_text(stat = "count", aes(label = after_stat(count)),
             position = position_dodge(width = 0.9, preserve = "single"),
             vjust = -0.4)
+
+
+# Scratchwork:
+oer |> 
+  filter(student_total_grouping == "Large (> 2500)" & metric == "DFWI rates") |> 
+  count(metric_outcome_general)
+
+
+
+
+
+
