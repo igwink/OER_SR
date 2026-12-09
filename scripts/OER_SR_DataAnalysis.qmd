@@ -183,9 +183,23 @@ large_metrics <- large |> nrow()
 
 `r size_total` studies out of `r total` reported a total number of participants. `r small_studies` studies were grouped as small and reported a total of `r small_metrics` metrics. `r med_studies` studies were grouped as medium and reported a total of `r med_metrics` metrics. `r large_studies` studies were grouped as large and reported a total of `r large_metrics` metrics.
 
-### Outcomes
+```{r}
+# Count of outcomes for metrics looked at by each study size:
+print("Small:")
+small |> 
+  count(metric_outcome_general) |> 
+  kable()
 
-### Outcomes
+print("Medium:")
+med |> 
+  count(metric_outcome_general) |> 
+  kable()
+
+print("Large:")
+large |> 
+  count(metric_outcome_general) |> 
+  kable()
+```
 
 ### Outcomes
 
