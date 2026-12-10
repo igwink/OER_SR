@@ -1,0 +1,4 @@
+student_total_grouping,n,percent
+Large (> 2500),35,29.166666666666668
+Medium (150 to 2500),58,48.333333333333336
+Small (< 150),27,22.5
