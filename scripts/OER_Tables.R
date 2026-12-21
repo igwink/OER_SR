@@ -235,3 +235,22 @@ oer_sig |>
          `% Improvement` = Improvement, `% Decline` = Decline, `Experiment Period Included Spring 2020` = covid) |> 
   select(`Experiment Period Included Spring 2020`, N, `% Improvement`, `% No Improvement or Decline`, `% Decline`) |> 
   write_csv("./figures/tables/covid_outcomes_sig.csv")
+
+
+# Count the number of times metrics were used grouped by study size
+# (filtering out NA values where number of students is not known):
+oer |> 
+  group_by(student_total_grouping, metric) |> 
+  summarize(n = n()) |> 
+  filter(!is.na(student_total_grouping)) |> 
+  ggplot(aes(x = student_total_grouping, y = metric, fill = n)) +
+  geom_tile() +
+  labs(
+    title = "Count of Metrics Measured Grouped by Study Size",
+    fill = "Count of studies",
+    x = "Study Size",
+    y = "Metric"
+  ) +
+  scale_y_discrete(labels = label_wrap(15)) +
+  scale_x_discrete(labels = label_wrap(15)) +
+  geom_text(aes(label = n), color = "white")
