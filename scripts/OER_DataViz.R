@@ -279,8 +279,56 @@ oer |>
   filter(student_total_grouping == "Large (> 2500)" & metric == "DFWI rates") |> 
   count(metric_outcome_general)
 
+oer |> 
+  filter(institution_type == "Multiple Institutions of Mixed Types") |> 
+  View()
 
+# How many studies took place during early COVID?
+oer |> 
+  filter(covid == "Yes") |> 
+  distinct(refid) |> 
+  nrow()
 
+oer |> 
+  filter(covid == "No") |> 
+  distinct(refid) |> 
+  nrow()
 
+oer_sig |> 
+  filter(covid == "Yes") |> 
+  distinct(refid) |> 
+  nrow()
 
+oer_sig |> 
+  filter(covid == "No") |> 
+  distinct(refid) |> 
+  nrow()
+
+oer |> count(covid)
+
+oer |> 
+  group_by(metric_outcome) |> 
+  summarize (n = n()) |> 
+  ungroup() |> 
+  mutate(prop = mean())
+
+oer |> 
+  count(metric_outcome_general) |> 
+  mutate(percent = (n / sum(n)) * 100) |> 
+  View()
+
+oer_sig |> 
+  count(metric_outcome_general) |> 
+  mutate(percent = (n / sum(n)) * 100) |> 
+  View()
+
+# How many studies applied significance testing?
+oer_sig |> 
+  distinct(refid) |> 
+  nrow()
+
+# How many studies total?
+oer |> 
+  distinct(refid) |> 
+  nrow()
 
